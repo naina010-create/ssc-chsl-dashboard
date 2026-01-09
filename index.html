@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#a9c4f5">
+
+<meta charset="UTF-8">
+<title>SSC CHSL Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,sans-serif}
+body{margin:0;background:#eef4ff}
+
+/* ===== TOP BAR ===== */
+.top-bar{
+ height:60px;background:#a9c4f5;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 16px;box-shadow:inset 0 -2px 5px rgba(0,0,0,.25)
+}
+.top-title{font-weight:700}
+.date-time{font-size:14px}
+.streak{
+ width:42px;height:42px;border-radius:50%;
+ background:orange;color:#fff;font-weight:bold;
+ display:flex;align-items:center;justify-content:center
+}
+
+/* ===== LAYOUT ===== */
+.main{display:flex;height:calc(100vh - 60px)}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+ width:200px;background:#d6e4fb;padding:10px;
+ box-shadow:inset -3px 0 6px rgba(0,0,0,.2)
+}
+.subject-btn{
+ height:40px;border-radius:10px;margin-bottom:10px;
+ display:flex;align-items:center;gap:8px;padding:0 10px;
+ font-weight:600;cursor:pointer;
+ box-shadow:inset 0 3px 4px rgba(255,255,255,.6),
+            inset 0 -3px 4px rgba(0,0,0,.25)
+}
+.pink{background:#ffd6fa}
+.peach{background:#ffcfc9}
+.green{background:#d9f4c7}
+.yellow{background:#fff4a8}
+.dashboard-btn{
+ background:#cddcff;font-weight:700
+}
+
+/* ===== CALENDAR ===== */
+.calendar{
+ margin-top:10px;background:#f1f1f1;
+ border-radius:14px;padding:8px
+}
+.calendar h4{text-align:center;font-size:13px;margin:6px 0}
+.calendar-grid{
+ display:grid;grid-template-columns:repeat(7,1fr);gap:4px
+}
+.cal-day{
+ font-size:10px;padding:4px;border-radius:4px;
+ background:#ddd;text-align:center
+}
+.cal-today{background:orange;color:#fff;font-weight:bold}
+
+/* ===== DASHBOARD ===== */
+.dashboard{
+ flex:1;padding:14px;
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:14px
+}
+
+/* ===== SUBJECT CARD ===== */
+.card{
+ border-radius:26px;padding:12px;position:relative;
+ box-shadow:inset 0 4px 6px rgba(255,255,255,.7),
+            inset 0 -4px 6px rgba(0,0,0,.25)
+}
+.card h3{font-size:14px;margin-bottom:6px}
+.card.pink{background:#ffd6fa}
+.card.peach{background:#ffcfc9}
+.card.green{background:#d9f4c7}
+.card.yellow{background:#fff4a8}
+
+.topic{
+ font-size:12px;padding:4px 6px;margin-bottom:4px;
+ border-radius:6px;background:rgba(255,255,255,.7);
+ cursor:pointer
+}
+.topic.done{
+ background:#b6f0c1;
+ text-decoration:line-through
+}
+
+/* ===== GLASS BOTTLE ===== */
+.water-box{
+ position:absolute;right:10px;bottom:10px;
+ width:26px;height:65%;border-radius:14px;
+ background:rgba(255,255,255,.25);
+ backdrop-filter:blur(6px);
+ box-shadow:inset 0 0 8px rgba(255,255,255,.8),
+            inset 0 -8px 12px rgba(0,0,0,.2),
+            0 4px 8px rgba(0,0,0,.25);
+ overflow:hidden;border:1px solid rgba(255,255,255,.6)
+}
+.water{
+ position:absolute;bottom:0;width:100%;height:0%;
+ background:linear-gradient(to top,#001f4d,#003f8f,#0077be,#4facfe);
+ transition:height .6s ease
+}
+
+/* ===== NOTEBOOK ===== */
+.subject-view{
+ flex:1;padding:20px;display:none
+}
+.notebook{
+ height:100%;border-radius:40px;
+ padding:20px 30px;
+ box-shadow:inset 0 6px 8px rgba(255,255,255,.7),
+            inset 0 -6px 10px rgba(0,0,0,.25)
+}
+.notebook-header{
+ height:44px;border-radius:16px;margin-bottom:16px;
+ background:rgba(255,255,255,.6);
+ display:flex;align-items:center;justify-content:center;
+ font-weight:700
+}
+.notebook-lines{
+ position:relative;height:calc(100% - 70px);
+ background:#fff;border-radius:20px;
+ padding:20px 30px;overflow-y:auto
+}
+.notebook-lines::before{
+ content:"";position:absolute;left:40px;top:0;
+ width:2px;height:100%;background:#ff9b42
+}
+.line{
+ height:36px;display:flex;align-items:center;
+ border-bottom:2px solid #000;
+ padding-left:40px;font-size:14px;
+ justify-content:space-between
+}
+.check{cursor:pointer;font-size:18px}
+.checked{color:green}
+
+/* ===== RESET ===== */
+.reset-btn{
+ position:fixed;right:20px;bottom:20px;
+ width:56px;height:56px;border-radius:50%;
+ background:#ff6b6b;color:#fff;font-size:22px;
+ display:flex;align-items:center;justify-content:center;
+ cursor:pointer
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:768px){
+ .sidebar{display:none}
+ .dashboard{
+  grid-template-columns:repeat(4,85%);
+  overflow-x:auto;scroll-snap-type:x mandatory
+ }
+ .card{scroll-snap-align:center}
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+ <div class="top-title">SSC CHSL Dashboard</div>
+ <div class="date-time" id="time"></div>
+ <div class="streak" id="streak">0</div>
+</div>
+
+<div class="main">
+
+<div class="sidebar">
+ <div class="subject-btn dashboard-btn" onclick="goDashboard()">🏠 Dashboard</div>
+ <div class="subject-btn pink" onclick="openSubject(0)">📊 Quant</div>
+ <div class="subject-btn peach" onclick="openSubject(1)">🧠 Reasoning</div>
+ <div class="subject-btn green" onclick="openSubject(2)">📘 English</div>
+ <div class="subject-btn yellow" onclick="openSubject(3)">🌍 GA</div>
+
+ <div class="calendar">
+  <h4 id="calMonth"></h4>
+  <div class="calendar-grid" id="calendar"></div>
+ </div>
+</div>
+
+<div class="dashboard" id="dashboard"></div>
+
+<div class="subject-view" id="subjectView">
+ <div class="notebook">
+  <div class="notebook-header" id="subjectTitle"></div>
+  <div class="notebook-lines" id="subjectTopics"></div>
+ </div>
+</div>
+
+</div>
+
+<div class="reset-btn" onclick="resetAll()">🔄</div>
+
+<script>
+/* ===== TIME ===== */
+setInterval(()=>time.innerText=new Date().toLocaleString(),1000);
+
+/* ===== CALENDAR ===== */
+const cal=document.getElementById("calendar");
+const monthTitle=document.getElementById("calMonth");
+const now=new Date();
+monthTitle.innerText=now.toLocaleString('default',{month:'long',year:'numeric'});
+for(let i=1;i<=31;i++){
+ let d=document.createElement("div");
+ d.className="cal-day";
+ d.innerText=i;
+ if(i===now.getDate())d.classList.add("cal-today");
+ cal.appendChild(d);
+}
+
+/* ===== DATA ===== */
+const subjects=[
+ {name:"Quantitative Aptitude",color:"pink",topics:["Number System","LCM & HCF","Percentage","Ratio","Average","Profit & Loss","SI & CI","Time & Work","Time & Distance","Mensuration","Trigonometry","DI"]},
+ {name:"Reasoning",color:"peach",topics:["Analogy","Series","Coding-Decoding","Blood Relation","Direction","Ranking","Venn","Syllogism","Puzzle","Non-Verbal"]},
+ {name:"English",color:"green",topics:["Vocabulary","Synonyms","Antonyms","Idioms","Error Spotting","Cloze Test","Voice","Narration","Para Jumble","RC"]},
+ {name:"General Awareness",color:"yellow",topics:["History","Geography","Polity","Economy","Physics","Chemistry","Biology","Current Affairs"]}
+];
+
+const todayKey=new Date().toDateString();
+let store=JSON.parse(localStorage.getItem(todayKey))||{};
+
+/* ===== DASHBOARD RENDER ===== */
+subjects.forEach((s,i)=>{
+ let c=document.createElement("div");
+ c.className=`card ${s.color}`;
+ c.innerHTML=`<h3>${s.name}</h3>`;
+ s.topics.forEach(t=>{
+  let d=document.createElement("div");
+  d.className="topic"+(store[t]?" done":"");
+  d.innerText=t;
+  d.onclick=()=>{
+   store[t]=!store[t];
+   localStorage.setItem(todayKey,JSON.stringify(store));
+   d.classList.toggle("done");
+   update();
+  };
+  c.appendChild(d);
+ });
+ let wb=document.createElement("div");
+ wb.className="water-box";
+ let w=document.createElement("div");
+ w.className="water";
+ wb.appendChild(w);
+ c.appendChild(wb);
+ dashboard.appendChild(c);
+});
+
+/* ===== NOTEBOOK ===== */
+function openSubject(i){
+ dashboard.style.display="none";
+ subjectView.style.display="block";
+ subjectTitle.innerText=subjects[i].name;
+ document.querySelector(".notebook").style.background=
+  getComputedStyle(document.querySelectorAll(".subject-btn")[i+1]).background;
+ subjectTopics.innerHTML="";
+ subjects[i].topics.forEach(t=>{
+  let line=document.createElement("div");
+  line.className="line";
+  let txt=document.createElement("span");
+  txt.innerText=t;
+  let chk=document.createElement("span");
+  chk.className="check"+(store[t]?" checked":"");
+  chk.innerText=store[t]?"✔":"☐";
+  chk.onclick=()=>{
+   store[t]=!store[t];
+   localStorage.setItem(todayKey,JSON.stringify(store));
+   chk.innerText=store[t]?"✔":"☐";
+   chk.classList.toggle("checked");
+   update();
+  };
+  line.append(txt,chk);
+  subjectTopics.appendChild(line);
+ });
+}
+
+/* ===== NAV ===== */
+function goDashboard(){
+ subjectView.style.display="none";
+ dashboard.style.display="grid";
+}
+
+/* ===== UPDATE ===== */
+function update(){
+ subjects.forEach((s,i)=>{
+  let done=s.topics.filter(t=>store[t]).length;
+  dashboard.children[i]
+   .querySelector(".water").style.height=
+   (done/s.topics.length)*100+"%";
+ });
+ streak.innerText=Object.values(store).some(v=>v)?1:0;
+}
+function resetAll(){
+ if(confirm("Reset today?")){
+  localStorage.removeItem(todayKey);
+  location.reload();
+ }
+}
+update();
+</script>
+
+</body>
+</html>
